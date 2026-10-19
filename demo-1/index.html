@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="A dancing human, reimagined as a field of soft particles. An immersive Three.js and WebXR experiment." />
+    <title>Body / Field — Demo 01</title>
+  </head>
+  <body>
+    <main id="world" aria-label="Interactive 3D particle dancer"></main>
+    <div class="interface">
+      <header>
+        <a class="identity" href="./" aria-label="Body Field home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>BODY <span class="slash">/</span> FIELD</a>
+        <div class="edition"><span class="status-dot"></span> AN EXPERIMENT IN MOTION <span class="edition-number">DEMO 01</span></div>
+      </header>
+      <div class="scene-caption"><span class="eyebrow">01 — THE HUMAN FORM</span><h1>Nothing solid.<br>Everything moving.</h1><p>A body, a thousand little infinities.</p></div>
+      <div id="loader" class="loader" role="status"><span class="loading-orbit"></span><span id="load-message">Assembling the human form</span></div>
+      <section class="controls" aria-label="Scene controls">
+        <div class="control-heading"><span class="eyebrow">SURFACE</span><span id="particle-count">48,000 POINTS</span></div>
+        <label class="range-row" for="size"><span>Dot size</span><output id="size-value" for="size">1.0</output><input id="size" type="range" min="0.5" max="2.5" step="0.1" value="1" /></label>
+        <label class="range-row" for="density"><span>Density</span><output id="density-value" for="density">48k</output><input id="density" type="range" min="8000" max="80000" step="4000" value="48000" /></label>
+        <div class="color-row"><span>Color</span><div class="swatches" role="group" aria-label="Particle color"><button class="swatch active" data-color="pearl" aria-label="Pearl" aria-pressed="true" style="--swatch:#e5eee7"></button><button class="swatch" data-color="ice" aria-label="Ice" aria-pressed="false" style="--swatch:#a5dfec"></button><button class="swatch" data-color="ember" aria-label="Ember" aria-pressed="false" style="--swatch:#f0ad81"></button><button class="swatch" data-color="natural" aria-label="Natural" aria-pressed="false" style="--swatch:#b6a491"></button></div></div>
+        <button id="reset" class="text-button">Reset view <span aria-hidden="true">↗</span></button>
+      </section>
+      <footer>
+        <div class="transport"><button id="play" aria-label="Pause dance"><span id="play-icon" aria-hidden="true">Ⅱ</span><span id="play-label">Pause</span></button><span class="divider"></span><label class="speed-label" for="speed">Speed</label><select id="speed" aria-label="Dance speed"><option value="0.5">0.5×</option><option value="1" selected>1.0×</option><option value="1.5">1.5×</option></select><span class="live"><span class="status-dot"></span><span id="motion-status">MODERN GROOVE</span></span></div>
+        <p class="navigation-hint">DRAG TO ORBIT <span>·</span> SCROLL TO EXPLORE</p>
+        <div class="xr-container"><button id="enter-vr" disabled><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 7h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-3-3h-2l-3 3H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="12" r="1.5" fill="currentColor"/><circle cx="17" cy="12" r="1.5" fill="currentColor"/></svg><span id="vr-label">Checking VR</span><span aria-hidden="true">↗</span></button><span id="vr-help">WEBXR IMMERSIVE EXPERIENCE</span></div>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
