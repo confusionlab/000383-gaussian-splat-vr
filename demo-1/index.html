@@ -4,29 +4,134 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content="A dancing human, reimagined as a field of soft particles. An immersive Three.js and WebXR experiment." />
     <title>Body / Field — Demo 01</title>
   </head>
   <body>
     <main id="world" aria-label="Interactive 3D particle dancer"></main>
     <div class="interface">
-      <header>
-        <a class="identity" href="./" aria-label="Body Field home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>BODY <span class="slash">/</span> FIELD</a>
-        <div class="edition"><span class="status-dot"></span> AN EXPERIMENT IN MOTION <span class="edition-number">DEMO 01</span></div>
-      </header>
-      <div class="scene-caption"><span class="eyebrow">01 — THE HUMAN FORM</span><h1>Nothing solid.<br>Everything moving.</h1><p>A body, a thousand little infinities.</p></div>
-      <div id="loader" class="loader" role="status"><span class="loading-orbit"></span><span id="load-message">Assembling the human form</span></div>
-      <section class="controls" aria-label="Scene controls">
-        <div class="control-heading"><span class="eyebrow">SURFACE</span><span id="particle-count">48,000 POINTS</span></div>
-        <label class="range-row" for="size"><span>Dot size</span><output id="size-value" for="size">1.0</output><input id="size" type="range" min="0.5" max="2.5" step="0.1" value="1" /></label>
-        <label class="range-row" for="density"><span>Density</span><output id="density-value" for="density">48k</output><input id="density" type="range" min="8000" max="80000" step="4000" value="48000" /></label>
-        <div class="color-row"><span>Color</span><div class="swatches" role="group" aria-label="Particle color"><button class="swatch active" data-color="pearl" aria-label="Pearl" aria-pressed="true" style="--swatch:#e5eee7"></button><button class="swatch" data-color="ice" aria-label="Ice" aria-pressed="false" style="--swatch:#a5dfec"></button><button class="swatch" data-color="ember" aria-label="Ember" aria-pressed="false" style="--swatch:#f0ad81"></button><button class="swatch" data-color="natural" aria-label="Natural" aria-pressed="false" style="--swatch:#b6a491"></button></div></div>
+      <div id="loader" class="loader" role="status"><span class="loading-orbit"></span><span id="load-message" class="sr-only">Loading</span></div>
+      <div id="force-cursor" aria-hidden="true"></div>
+      <div id="mouse-palm-cursor" aria-hidden="true" hidden></div>
+      <div id="mouse-palm-target" aria-hidden="true" hidden></div>
+      <div class="hand-cursor" id="hand-cursor-0" aria-hidden="true"></div>
+      <div class="hand-cursor" id="hand-cursor-1" aria-hidden="true"></div>
+      <button id="settings-toggle" aria-controls="field-controls" aria-expanded="false">Adjust field ↗</button>
+      <button id="grid-toggle" aria-label="Toggle ground grid" aria-keyshortcuts="G" aria-pressed="false">Grid · G</button>
+      <button id="mesh-toggle" aria-label="Mesh only debug view" aria-pressed="false" disabled>Mesh only</button>
+      <section id="field-controls" class="controls" aria-label="Scene controls">
+        <label class="motion-picker" for="scene-choice"><span>Scene demo</span><select id="scene-choice" disabled><option value="field">Body / Field</option><option value="palm-feather">Palm / Feather · Basic 2</option><option value="palm-portal">Palm / Portal · Fluid squash</option><option value="palm-combined">Palm / Combined · Force, lift &amp; portal</option></select></label>
+        <p id="scene-help" class="source-credit">Choose a scene, then tune its parameters.</p>
+        <p id="scene-state" class="scene-state" role="status" hidden></p>
+        <button id="palm-debug-toggle" class="scene-debug-toggle" aria-pressed="false" aria-controls="palm-debug-panel" hidden>Show palm debug</button>
+        <div id="presets" class="presets" aria-label="Settings presets">
+          <label class="motion-picker" for="preset-choice"><span>Settings preset</span><select id="preset-choice" disabled><option value="default">Default settings</option></select></label>
+          <div class="preset-actions"><button id="preset-new" type="button" disabled>New preset</button><button id="preset-update" type="button" disabled>Update preset</button></div>
+          <div class="preset-actions preset-default-action"><button id="preset-default" type="button" disabled>Set as default</button></div>
+          <form id="preset-form" hidden>
+            <label for="preset-name">Preset name</label>
+            <input id="preset-name" type="text" maxlength="60" required autocomplete="off" placeholder="e.g. Soft trails" />
+            <div class="preset-actions"><button type="submit">Save new preset</button><button id="preset-cancel" type="button">Cancel</button></div>
+          </form>
+          <p id="preset-status" role="status" aria-live="polite"></p>
+        </div>
+        <label class="motion-picker" for="motion-choice"><span>Motion capture</span><select id="motion-choice" disabled><option>Loading motions…</option></select></label>
+        <p id="motion-change-status" class="motion-change-status" role="status" aria-live="polite"></p>
+        <div class="interaction-switch" role="group" aria-label="Mouse interaction">
+          <button data-interaction="push" aria-pressed="true">Push particles</button>
+          <button data-interaction="orbit" aria-pressed="false">Orbit view</button>
+        </div>
+        <button id="hands" aria-pressed="false">Enable webcam hands</button>
+        <p id="hand-scene-help" class="source-credit">Vision Pro: enter VR and allow hand tracking. Wave an open hand to push particles. No pinch needed.</p>
+        <div id="combined-scene-controls" data-scene-parameters hidden>
+          <label class="motion-picker" for="combined-mouse-gesture"><span>Mouse gesture</span><select id="combined-mouse-gesture"><option value="force">Wave · Push particles</option><option value="lift">Palm up · Lift &amp; throw</option><option value="portal">Palm down · Squash &amp; portal</option></select></label>
+          <p class="source-credit">Tracked hands switch automatically by palm direction and contact. With the mouse, choose a gesture: wave to push, or hold and drag at the feet or head. Lift and portal settings below are shared with their individual demos.</p>
+        </div>
+        <details id="hand-appearance" class="control-section" data-global-hand-settings>
+          <summary><span>Hand appearance · Global</span><span aria-hidden="true">+</span></summary>
+          <div class="section-fields">
+            <label class="motion-picker" for="hand-render-style"><span>Hand rendering</span><select id="hand-render-style"><option value="mesh">Mesh hands</option><option value="particles">Particle hands</option></select></label>
+            <p class="source-credit">Native XR hands. Saved globally across scenes and dancer presets. Only tracked hands are rendered; the tracking data has no arm joints.</p>
+            <fieldset id="hand-mesh-controls" class="shading-group"><legend>Mesh hand</legend><div id="hand-mesh-fields"></div></fieldset>
+            <div id="hand-particle-fields" hidden>
+              <fieldset class="shading-group"><legend>Hand surface</legend><div id="hand-surface-fields"></div></fieldset>
+            </div>
+            <fieldset class="shading-group"><legend>Motion trails</legend><div id="hand-trails-fields"></div></fieldset>
+            <p class="source-credit">Particle generation starts at zero. Increase it to leave trails from moving hands with either rendering style.</p>
+            <p id="hand-appearance-status" class="source-credit" role="status"></p>
+            <button id="reset-hand-appearance" class="text-button">Reset hand appearance <span aria-hidden="true">↺</span></button>
+          </div>
+        </details>
+        <details id="portal-scene-controls" class="control-section" data-scene-parameters open hidden>
+          <summary><span>Palm / Portal parameters</span><span aria-hidden="true">+</span></summary>
+          <div id="portal-fields" class="section-fields"></div>
+          <p class="source-credit">Press head to floor as the same dancer rises to the side. Tune the emitted particles in Particle trails below.</p>
+          <button id="preview-portal" class="text-button">Preview squash &amp; portal <span aria-hidden="true">↓ ↗</span></button>
+          <button id="reset-portal" class="text-button">Reset portal scene <span aria-hidden="true">↺</span></button>
+          <button id="reset-portal-parameters" class="text-button">Reset portal parameters <span aria-hidden="true">↺</span></button>
+        </details>
+        <details id="palm-scene-controls" class="control-section" data-scene-parameters open hidden>
+          <summary><span>Palm / Feather parameters</span><span aria-hidden="true">+</span></summary>
+          <div id="palm-fields" class="section-fields"></div>
+          <p class="source-credit">Lift and throw settings are saved in this browser and shared with Palm / Combined. Catch width and speeds are measured at the dancer’s depth.</p>
+          <p id="scene-save-status" class="source-credit" role="status"></p>
+          <button id="preview-palm-toss" class="text-button">Preview toss <span aria-hidden="true">↑</span></button>
+          <button id="reset-palm-scene" class="text-button">Return dancer to floor <span aria-hidden="true">↓</span></button>
+          <button id="reset-palm-parameters" class="text-button">Reset scene parameters <span aria-hidden="true">↺</span></button>
+        </details>
+        <details class="control-section">
+          <summary><span>Playback</span><span aria-hidden="true">+</span></summary>
+          <div class="section-fields">
+            <label class="range-row" for="motion-seek"><span>Position</span><output id="seek-time" for="motion-seek">0:00 / 0:30</output><input id="motion-seek" type="range" min="0" max="30" step="0.01" value="0" disabled aria-label="Dance position" /></label>
+            <button id="restart-motion" class="text-button" disabled>Restart dance &amp; music <span aria-hidden="true">↺</span></button>
+            <a class="source-credit" href="https://google.github.io/aistplusplus_dataset/" target="_blank" rel="noopener noreferrer">AIST++ · AIST Dance Video Database ↗</a>
+          </div>
+        </details>
+        <details class="control-section" open>
+          <summary><span>Particle trails</span><span aria-hidden="true">+</span></summary>
+          <div id="trail-fields" class="section-fields"><div id="trail-opacity-editor" class="opacity-editor"></div></div>
+        </details>
+        <details class="control-section" open>
+          <summary><span>Water &amp; momentum</span><span aria-hidden="true">+</span></summary>
+          <div id="fluid-fields" class="section-fields"></div>
+        </details>
+        <details class="control-section">
+          <summary><span>Pointer force</span><span aria-hidden="true">+</span></summary>
+          <div id="pointer-fields" class="section-fields"></div>
+        </details>
+        <details class="control-section">
+          <summary><span>Surface &amp; volume</span><span aria-hidden="true">+</span></summary>
+          <div class="section-fields">
+            <label class="motion-picker" for="body-distribution"><span>Main dots placement</span><select id="body-distribution"><option value="surface">Surface</option><option value="volume">Volume</option><option value="both">Surface + volume</option></select></label>
+            <label class="range-row" for="body-visibility"><span>Main dots visibility</span><output id="body-visibility-value" for="body-visibility">34%</output><input id="body-visibility" type="range" min="0" max="100" step="1" value="34" aria-description="Visibility of the main body dots. Zero shows only the trailing particles." /></label>
+            <div id="body-fields"></div>
+            <label class="range-row" for="size"><span>Dot size</span><output id="size-value" for="size">1.0</output><input id="size" type="range" min="0.5" max="2.5" step="0.1" value="1" /></label>
+            <label class="range-row" for="density"><span>Surface density</span><output id="density-value" for="density">8k</output><input id="density" type="range" min="0" max="80000" step="4000" value="8000" /></label>
+            <label class="range-row" for="volume-density"><span>Volume density</span><output id="volume-density-value" for="volume-density">8k</output><input id="volume-density" type="range" min="0" max="80000" step="4000" value="8000" /></label>
+            <div class="color-row"><div class="swatches" role="group" aria-label="Particle color"><button class="swatch active" data-color="white" aria-label="White" aria-pressed="true" style="--swatch:#ffffff"></button><button class="swatch" data-color="ice" aria-label="Ice" aria-pressed="false" style="--swatch:#a5dfec"></button><button class="swatch" data-color="ember" aria-label="Ember" aria-pressed="false" style="--swatch:#f0ad81"></button><button class="swatch" data-color="natural" aria-label="Natural" aria-pressed="false" style="--swatch:#b6a491"></button></div></div>
+          </div>
+        </details>
+        <details class="control-section">
+          <summary><span>Particle shading</span><span aria-hidden="true">+</span></summary>
+          <div id="particle-shading-fields" class="section-fields"></div>
+          <button id="reset-particle-shading" class="text-button">Reset particle shading <span aria-hidden="true">↺</span></button>
+        </details>
+        <details class="control-section">
+          <summary><span>Floor shading</span><span aria-hidden="true">+</span></summary>
+          <div id="floor-fields" class="section-fields"></div>
+          <button id="reset-floor" class="text-button">Reset floor <span aria-hidden="true">↺</span></button>
+        </details>
+        <div class="field-actions"><button id="reform" class="text-button">Re-form body <span aria-hidden="true">↺</span></button><button id="reset-water" class="text-button">Reset water <span aria-hidden="true">↺</span></button></div>
         <button id="reset" class="text-button">Reset view <span aria-hidden="true">↗</span></button>
       </section>
+      <aside id="palm-debug-panel" class="palm-debug-panel" aria-label="Palm detection debug" hidden>
+        <h2>Palm / Feather · Debug</h2>
+        <pre id="palm-debug-text"></pre>
+      </aside>
       <footer>
-        <div class="transport"><button id="play" aria-label="Pause dance"><span id="play-icon" aria-hidden="true">Ⅱ</span><span id="play-label">Pause</span></button><span class="divider"></span><label class="speed-label" for="speed">Speed</label><select id="speed" aria-label="Dance speed"><option value="0.5">0.5×</option><option value="1" selected>1.0×</option><option value="1.5">1.5×</option></select><span class="live"><span class="status-dot"></span><span id="motion-status">MODERN GROOVE</span></span></div>
-        <p class="navigation-hint">DRAG TO ORBIT <span>·</span> SCROLL TO EXPLORE</p>
-        <div class="xr-container"><button id="enter-vr" disabled><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 7h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-3-3h-2l-3 3H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="12" r="1.5" fill="currentColor"/><circle cx="17" cy="12" r="1.5" fill="currentColor"/></svg><span id="vr-label">Checking VR</span><span aria-hidden="true">↗</span></button><span id="vr-help">WEBXR IMMERSIVE EXPERIENCE</span></div>
+        <div class="transport"><button id="play" aria-label="Pause dance"><span id="play-icon" aria-hidden="true">Ⅱ</span><span id="play-label">Pause</span></button><span class="divider"></span><label class="range-row speed-control" for="speed"><span>Speed</span><output id="speed-value" for="speed">1.0×</output><input id="speed" type="range" min="0.5" max="1.5" step="0.1" value="1" aria-label="Dance speed" /></label><button id="sound" aria-label="Enable music" aria-pressed="false" disabled>Enable sound</button></div>
+        <div class="xr-container"><button id="enter-vr" hidden disabled><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 7h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-3-3h-2l-3 3H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="12" r="1.5" fill="currentColor"/><circle cx="17" cy="12" r="1.5" fill="currentColor"/></svg><span id="vr-label">Enter VR</span><span aria-hidden="true">↗</span></button></div>
       </footer>
     </div>
     <script type="module" src="/src/main.js"></script>

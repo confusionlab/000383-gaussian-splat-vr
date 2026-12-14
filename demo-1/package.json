@@ -3,7 +3,34 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite --host 0.0.0.0", "build": "vite build", "preview": "vite preview --host 0.0.0.0" },
-  "dependencies": { "three": "0.186.1" },
-  "devDependencies": { "vite": "8.3.4", "@vitejs/plugin-basic-ssl": "^2.1.4" }
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "prepare:mocap": "node scripts/prepare-mocap.mjs",
+    "prepare:volume": "node scripts/prepare-volume.mjs",
+    "test:volume": "node --test scripts/volume.test.mjs",
+    "prepare:aist": "node scripts/prepare-aist-options.mjs",
+    "test": "playwright test",
+    "test:motion": "node --test scripts/stabilize-motion.test.mjs",
+    "test:ground": "node --test scripts/ground-motion.test.mjs",
+    "test:curve": "node --test scripts/opacity-curve.test.mjs",
+    "test:trails": "node --test scripts/trail-workload.test.mjs",
+    "prepare:hands": "node scripts/prepare-hands.mjs",
+    "test:xr": "node --test scripts/xr-hand-input.test.mjs",
+    "test:palm": "node --test scripts/palm-scene.test.mjs scripts/arm-secondary-motion.test.mjs scripts/body-secondary-motion.test.mjs scripts/mouse-palm-input.test.mjs",
+    "test:range": "node --test scripts/camera-range.test.mjs",
+    "test:portal": "node --test scripts/portal-scene.test.mjs",
+    "test:combined": "node --test scripts/combined-scene.test.mjs",
+    "test:hands": "node --test scripts/hand-particles.test.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.1.1",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@vitejs/plugin-basic-ssl": "^2.1.4",
+    "vite": "8.3.4"
+  }
 }

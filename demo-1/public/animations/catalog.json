@@ -1,0 +1,40 @@
+{
+  "defaultId": "gJB_sBM_cAll_d08_mJB1_ch01",
+  "clips": [
+    {
+      "id": "gJB_sFM_cAll_d07_mJB5_ch06",
+      "label": "Ballet jazz · Solo 1 (29.5s)",
+      "path": "animations/ballet-jazz.json",
+      "duration": 29.516666666666666,
+      "musicId": "mJB5"
+    },
+    {
+      "id": "gJB_sFM_cAll_d08_mJB5_ch13",
+      "label": "Ballet jazz · Solo 2 (29.5s)",
+      "path": "animations/ballet-jazz-solo-2.json",
+      "duration": 29.516666666666666,
+      "musicId": "mJB5"
+    },
+    {
+      "id": "gJB_sFM_cAll_d09_mJB5_ch20",
+      "label": "Ballet jazz · Solo 3 (29.5s)",
+      "path": "animations/ballet-jazz-solo-3.json",
+      "duration": 29.516666666666666,
+      "musicId": "mJB5"
+    },
+    {
+      "id": "gJB_sBM_cAll_d07_mJB0_ch01",
+      "label": "Ballet jazz · Basic 1 (12s)",
+      "path": "animations/ballet-jazz-basic-1.json",
+      "duration": 12,
+      "musicId": "mJB0"
+    },
+    {
+      "id": "gJB_sBM_cAll_d08_mJB1_ch01",
+      "label": "Ballet jazz · Basic 2 (10.7s)",
+      "path": "animations/ballet-jazz-basic-2.json",
+      "duration": 10.666666666666666,
+      "musicId": "mJB1"
+    }
+  ]
+}
